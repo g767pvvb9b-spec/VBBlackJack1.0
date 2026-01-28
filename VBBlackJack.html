@@ -1,0 +1,827 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Blackjack</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 8px;
+            touch-action: manipulation;
+        }
+
+        .game-container {
+            background: #0a5c0a;
+            border-radius: 15px;
+            padding: 12px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 8px 12px;
+            border-radius: 8px;
+        }
+
+        .bankroll {
+            color: #ffd700;
+            font-size: 18px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .current-bet {
+            color: #fff;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .current-bet span {
+            color: #ff6b6b;
+        }
+
+        .table {
+            background: #0d7d0d;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+            min-height: 280px;
+            border: 2px solid #ffd700;
+        }
+
+        .dealer-section, .player-section {
+            margin-bottom: 15px;
+        }
+
+        .player-section {
+            margin-bottom: 0;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .section-title {
+            color: #fff;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .hand-value {
+            color: #ffd700;
+            font-size: 15px;
+            font-weight: bold;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .hand {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            min-height: 80px;
+            align-items: center;
+        }
+
+        .card {
+            width: 55px;
+            height: 77px;
+            background: white;
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 4px;
+            font-size: 18px;
+            font-weight: bold;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
+            animation: dealCard 0.3s ease-out;
+        }
+
+        @keyframes dealCard {
+            from {
+                transform: scale(0) rotate(180deg);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        .card.red {
+            color: #ff0000;
+        }
+
+        .card.black {
+            color: #000;
+        }
+
+        .card-back {
+            background: linear-gradient(45deg, #1e3c72, #2a5298);
+            color: transparent;
+        }
+
+        .card-top {
+            text-align: left;
+            line-height: 1;
+        }
+
+        .card-bottom {
+            text-align: right;
+            transform: rotate(180deg);
+            line-height: 1;
+        }
+
+        .betting-area {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+
+        .bet-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+        }
+
+        .bet-btn {
+            background: #ffd700;
+            color: #000;
+            border: none;
+            padding: 10px 8px;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: all 0.2s;
+        }
+
+        .bet-btn:active {
+            transform: scale(0.95);
+            background: #ffed4e;
+        }
+
+        .bet-btn.selected {
+            background: #ff6b6b;
+            color: white;
+            box-shadow: 0 0 12px rgba(255, 107, 107, 0.6);
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .action-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: all 0.2s;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .action-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .action-btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .action-btn.deal {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            grid-column: 1 / -1;
+        }
+
+        .action-btn.surrender {
+            background: linear-gradient(135deg, #ee0979 0%, #ff6a00 100%);
+        }
+
+        .message {
+            text-align: center;
+            color: #fff;
+            font-size: 16px;
+            font-weight: bold;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .message.win {
+            background: rgba(56, 239, 125, 0.3);
+            border: 2px solid #38ef7d;
+        }
+
+        .message.lose {
+            background: rgba(238, 9, 121, 0.3);
+            border: 2px solid #ee0979;
+        }
+
+        .message.push {
+            background: rgba(255, 215, 0, 0.3);
+            border: 2px solid #ffd700;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #0a5c0a;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            max-width: 350px;
+            width: 100%;
+            border: 3px solid #ffd700;
+        }
+
+        .modal-content h2 {
+            color: #ffd700;
+            margin-bottom: 15px;
+            font-size: 22px;
+        }
+
+        .modal-content p {
+            color: #fff;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        .modal-btn {
+            background: #ffd700;
+            color: #000;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .modal-btn:active {
+            transform: scale(0.95);
+        }
+
+        @media (max-width: 480px) {
+            .game-container {
+                padding: 10px;
+            }
+
+            .card {
+                width: 48px;
+                height: 67px;
+                font-size: 16px;
+            }
+
+            .action-btn {
+                font-size: 14px;
+                padding: 10px;
+            }
+
+            .bet-btn {
+                font-size: 14px;
+                padding: 8px 6px;
+            }
+
+            .bankroll {
+                font-size: 16px;
+            }
+
+            .current-bet {
+                font-size: 14px;
+            }
+
+            .section-title, .hand-value {
+                font-size: 14px;
+            }
+
+            .message {
+                font-size: 14px;
+                padding: 8px;
+            }
+
+            .table {
+                min-height: 240px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="top-bar">
+            <div class="bankroll">💰 $<span id="bankroll">500</span></div>
+            <div class="current-bet">Bet: $<span id="currentBet">0</span></div>
+        </div>
+        
+        <div class="message" id="message">Place your bet to start!</div>
+
+        <div class="betting-area" id="bettingArea">
+            <div class="bet-buttons">
+                <button class="bet-btn" data-bet="10">$10</button>
+                <button class="bet-btn" data-bet="25">$25</button>
+                <button class="bet-btn" data-bet="50">$50</button>
+                <button class="bet-btn" data-bet="100">$100</button>
+            </div>
+        </div>
+
+        <div class="table">
+            <div class="dealer-section">
+                <div class="section-header">
+                    <div class="section-title">Dealer</div>
+                    <div class="hand-value" id="dealerValue"></div>
+                </div>
+                <div class="hand" id="dealerHand"></div>
+            </div>
+
+            <div class="player-section">
+                <div class="section-header">
+                    <div class="section-title">Player</div>
+                    <div class="hand-value" id="playerValue"></div>
+                </div>
+                <div class="hand" id="playerHand"></div>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button class="action-btn deal" id="dealBtn">Deal</button>
+            <button class="action-btn" id="hitBtn" disabled>Hit</button>
+            <button class="action-btn" id="standBtn" disabled>Stand</button>
+            <button class="action-btn" id="doubleBtn" disabled>Double</button>
+            <button class="action-btn surrender" id="surrenderBtn" disabled>Surrender</button>
+        </div>
+    </div>
+
+    <div class="modal" id="gameOverModal">
+        <div class="modal-content">
+            <h2>Game Over!</h2>
+            <p>You're out of chips!</p>
+            <button class="modal-btn" id="resetBtn">Reset Game ($500)</button>
+        </div>
+    </div>
+
+    <script>
+        class Card {
+            constructor(suit, rank) {
+                this.suit = suit;
+                this.rank = rank;
+            }
+
+            getValue() {
+                if (this.rank === 'A') return 11;
+                if (['K', 'Q', 'J'].includes(this.rank)) return 10;
+                return parseInt(this.rank);
+            }
+
+            toString() {
+                const suits = { hearts: '♥', diamonds: '♦', clubs: '♣', spades: '♠' };
+                return this.rank + suits[this.suit];
+            }
+
+            isRed() {
+                return this.suit === 'hearts' || this.suit === 'diamonds';
+            }
+        }
+
+        class Deck {
+            constructor() {
+                this.cards = [];
+                this.reset();
+            }
+
+            reset() {
+                this.cards = [];
+                const suits = ['hearts', 'diamonds', 'clubs', 'spades'];
+                const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+                
+                for (let suit of suits) {
+                    for (let rank of ranks) {
+                        this.cards.push(new Card(suit, rank));
+                    }
+                }
+                this.shuffle();
+            }
+
+            shuffle() {
+                for (let i = this.cards.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [this.cards[i], this.cards[j]] = [this.cards[j], this.cards[i]];
+                }
+            }
+
+            deal() {
+                return this.cards.pop();
+            }
+        }
+
+        class BlackjackGame {
+            constructor() {
+                this.deck = new Deck();
+                this.playerHand = [];
+                this.dealerHand = [];
+                this.bankroll = this.loadBankroll();
+                this.currentBet = 0;
+                this.lastBet = this.loadLastBet();
+                this.gameActive = false;
+                this.dealerRevealed = false;
+                
+                this.initializeElements();
+                this.attachEventListeners();
+                this.updateDisplay();
+            }
+
+            loadBankroll() {
+                const saved = localStorage.getItem('blackjack_bankroll');
+                return saved ? parseInt(saved) : 500;
+            }
+
+            saveBankroll() {
+                localStorage.setItem('blackjack_bankroll', this.bankroll.toString());
+            }
+
+            loadLastBet() {
+                const saved = localStorage.getItem('blackjack_lastbet');
+                return saved ? parseInt(saved) : 0;
+            }
+
+            saveLastBet() {
+                localStorage.setItem('blackjack_lastbet', this.lastBet.toString());
+            }
+
+            initializeElements() {
+                this.bankrollEl = document.getElementById('bankroll');
+                this.currentBetEl = document.getElementById('currentBet');
+                this.messageEl = document.getElementById('message');
+                this.playerHandEl = document.getElementById('playerHand');
+                this.dealerHandEl = document.getElementById('dealerHand');
+                this.playerValueEl = document.getElementById('playerValue');
+                this.dealerValueEl = document.getElementById('dealerValue');
+                this.bettingAreaEl = document.getElementById('bettingArea');
+                
+                this.dealBtn = document.getElementById('dealBtn');
+                this.hitBtn = document.getElementById('hitBtn');
+                this.standBtn = document.getElementById('standBtn');
+                this.doubleBtn = document.getElementById('doubleBtn');
+                this.surrenderBtn = document.getElementById('surrenderBtn');
+                
+                this.gameOverModal = document.getElementById('gameOverModal');
+                this.resetBtn = document.getElementById('resetBtn');
+            }
+
+            attachEventListeners() {
+                document.querySelectorAll('.bet-btn').forEach(btn => {
+                    btn.addEventListener('click', () => this.placeBet(parseInt(btn.dataset.bet)));
+                });
+
+                this.dealBtn.addEventListener('click', () => this.deal());
+                this.hitBtn.addEventListener('click', () => this.hit());
+                this.standBtn.addEventListener('click', () => this.stand());
+                this.doubleBtn.addEventListener('click', () => this.double());
+                this.surrenderBtn.addEventListener('click', () => this.surrender());
+                this.resetBtn.addEventListener('click', () => this.resetGame());
+            }
+
+            placeBet(amount) {
+                if (this.gameActive) return;
+                if (amount > this.bankroll) {
+                    this.showMessage('Insufficient funds!', 'lose');
+                    return;
+                }
+                
+                this.currentBet = amount;
+                this.lastBet = amount;
+                this.saveLastBet();
+                this.updateDisplay();
+                this.dealBtn.disabled = false;
+                this.showMessage(`Bet placed: $${amount}. Click Deal to start!`);
+                
+                document.querySelectorAll('.bet-btn').forEach(btn => {
+                    btn.classList.toggle('selected', parseInt(btn.dataset.bet) === amount);
+                });
+            }
+
+            deal() {
+                // If no bet is placed but there's a last bet, use it automatically
+                if (this.currentBet === 0 && this.lastBet > 0) {
+                    if (this.lastBet <= this.bankroll) {
+                        this.currentBet = this.lastBet;
+                        this.updateDisplay();
+                        document.querySelectorAll('.bet-btn').forEach(btn => {
+                            btn.classList.toggle('selected', parseInt(btn.dataset.bet) === this.lastBet);
+                        });
+                    } else {
+                        this.showMessage('Insufficient funds for last bet! Please place a new bet.', 'lose');
+                        return;
+                    }
+                }
+
+                if (this.currentBet === 0) {
+                    this.showMessage('Please place a bet first!', 'lose');
+                    return;
+                }
+
+                this.deck.reset();
+                this.playerHand = [];
+                this.dealerHand = [];
+                this.gameActive = true;
+                this.dealerRevealed = false;
+
+                // Deal initial cards
+                this.playerHand.push(this.deck.deal());
+                this.dealerHand.push(this.deck.deal());
+                this.playerHand.push(this.deck.deal());
+                this.dealerHand.push(this.deck.deal());
+
+                this.renderHands();
+                this.updateDisplay();
+
+                // Check for blackjack
+                if (this.getHandValue(this.playerHand) === 21) {
+                    this.dealerRevealed = true;
+                    this.renderHands();
+                    if (this.getHandValue(this.dealerHand) === 21) {
+                        this.endRound('push', 'Both have Blackjack! Push!');
+                    } else {
+                        this.endRound('blackjack', 'Blackjack! You win 3:2!');
+                    }
+                } else {
+                    this.dealBtn.disabled = true;
+                    this.hitBtn.disabled = false;
+                    this.standBtn.disabled = false;
+                    this.doubleBtn.disabled = this.currentBet > this.bankroll - this.currentBet;
+                    this.surrenderBtn.disabled = false;
+                    this.showMessage('Your turn!');
+                }
+            }
+
+            hit() {
+                this.playerHand.push(this.deck.deal());
+                this.renderHands();
+                
+                const playerValue = this.getHandValue(this.playerHand);
+                if (playerValue > 21) {
+                    this.dealerRevealed = true;
+                    this.renderHands();
+                    this.endRound('lose', 'Bust! You lose!');
+                } else if (playerValue === 21) {
+                    this.stand();
+                } else {
+                    this.doubleBtn.disabled = true;
+                    this.surrenderBtn.disabled = true;
+                }
+            }
+
+            stand() {
+                this.dealerRevealed = true;
+                this.disableActions();
+                
+                // Dealer plays
+                while (this.getHandValue(this.dealerHand) < 17) {
+                    this.dealerHand.push(this.deck.deal());
+                }
+                
+                this.renderHands();
+                this.determineWinner();
+            }
+
+            double() {
+                if (this.currentBet > this.bankroll - this.currentBet) return;
+                
+                this.currentBet *= 2;
+                this.updateDisplay();
+                this.playerHand.push(this.deck.deal());
+                this.renderHands();
+                
+                const playerValue = this.getHandValue(this.playerHand);
+                if (playerValue > 21) {
+                    this.dealerRevealed = true;
+                    this.renderHands();
+                    this.endRound('lose', 'Bust! You lose!');
+                } else {
+                    this.stand();
+                }
+            }
+
+            surrender() {
+                this.endRound('surrender', 'Surrendered. Half bet returned.');
+            }
+
+            determineWinner() {
+                const playerValue = this.getHandValue(this.playerHand);
+                const dealerValue = this.getHandValue(this.dealerHand);
+
+                if (dealerValue > 21) {
+                    this.endRound('win', 'Dealer busts! You win!');
+                } else if (playerValue > dealerValue) {
+                    this.endRound('win', 'You win!');
+                } else if (playerValue < dealerValue) {
+                    this.endRound('lose', 'Dealer wins!');
+                } else {
+                    this.endRound('push', 'Push! Bet returned.');
+                }
+            }
+
+            endRound(result, message) {
+                this.gameActive = false;
+                this.disableActions();
+
+                switch(result) {
+                    case 'win':
+                        this.bankroll += this.currentBet;
+                        this.showMessage(message, 'win');
+                        break;
+                    case 'blackjack':
+                        this.bankroll += Math.floor(this.currentBet * 1.5);
+                        this.showMessage(message, 'win');
+                        break;
+                    case 'lose':
+                        this.bankroll -= this.currentBet;
+                        this.showMessage(message, 'lose');
+                        break;
+                    case 'push':
+                        this.showMessage(message, 'push');
+                        break;
+                    case 'surrender':
+                        this.bankroll -= Math.floor(this.currentBet / 2);
+                        this.showMessage(message, 'lose');
+                        break;
+                }
+
+                // Save bankroll after each round
+                this.saveBankroll();
+
+                // Clear current bet but keep lastBet for next round
+                this.currentBet = 0;
+                document.querySelectorAll('.bet-btn').forEach(btn => {
+                    btn.classList.remove('selected');
+                });
+                this.updateDisplay();
+
+                if (this.bankroll <= 0) {
+                    setTimeout(() => this.gameOverModal.classList.add('show'), 1000);
+                } else {
+                    this.dealBtn.disabled = false;
+                }
+            }
+
+            getHandValue(hand) {
+                let value = 0;
+                let aces = 0;
+
+                for (let card of hand) {
+                    value += card.getValue();
+                    if (card.rank === 'A') aces++;
+                }
+
+                while (value > 21 && aces > 0) {
+                    value -= 10;
+                    aces--;
+                }
+
+                return value;
+            }
+
+            renderHands() {
+                this.playerHandEl.innerHTML = '';
+                this.dealerHandEl.innerHTML = '';
+
+                this.playerHand.forEach(card => {
+                    this.playerHandEl.appendChild(this.createCardElement(card));
+                });
+
+                this.dealerHand.forEach((card, index) => {
+                    if (index === 1 && !this.dealerRevealed) {
+                        this.dealerHandEl.appendChild(this.createCardElement(null, true));
+                    } else {
+                        this.dealerHandEl.appendChild(this.createCardElement(card));
+                    }
+                });
+
+                this.playerValueEl.textContent = this.getHandValue(this.playerHand);
+                
+                if (this.dealerRevealed) {
+                    this.dealerValueEl.textContent = this.getHandValue(this.dealerHand);
+                } else {
+                    this.dealerValueEl.textContent = this.dealerHand[0].getValue();
+                }
+            }
+
+            createCardElement(card, isHidden = false) {
+                const cardEl = document.createElement('div');
+                cardEl.className = 'card';
+                
+                if (isHidden) {
+                    cardEl.classList.add('card-back');
+                    cardEl.innerHTML = '<div class="card-top">🂠</div><div class="card-bottom">🂠</div>';
+                } else {
+                    cardEl.classList.add(card.isRed() ? 'red' : 'black');
+                    const cardText = card.toString();
+                    cardEl.innerHTML = `<div class="card-top">${cardText}</div><div class="card-bottom">${cardText}</div>`;
+                }
+                
+                return cardEl;
+            }
+
+            disableActions() {
+                this.hitBtn.disabled = true;
+                this.standBtn.disabled = true;
+                this.doubleBtn.disabled = true;
+                this.surrenderBtn.disabled = true;
+            }
+
+            showMessage(text, type = '') {
+                this.messageEl.textContent = text;
+                this.messageEl.className = 'message';
+                if (type) this.messageEl.classList.add(type);
+            }
+
+            updateDisplay() {
+                this.bankrollEl.textContent = this.bankroll;
+                this.currentBetEl.textContent = this.currentBet;
+            }
+
+            resetGame() {
+                this.bankroll = 500;
+                this.currentBet = 0;
+                this.lastBet = 0;
+                this.gameActive = false;
+                this.playerHand = [];
+                this.dealerHand = [];
+                this.saveBankroll();
+                this.saveLastBet();
+                this.gameOverModal.classList.remove('show');
+                this.playerHandEl.innerHTML = '';
+                this.dealerHandEl.innerHTML = '';
+                this.playerValueEl.textContent = '';
+                this.dealerValueEl.textContent = '';
+                this.dealBtn.disabled = false;
+                this.disableActions();
+                this.updateDisplay();
+                this.showMessage('Place your bet to start!');
+                document.querySelectorAll('.bet-btn').forEach(btn => btn.classList.remove('selected'));
+            }
+        }
+
+        // Initialize game when page loads
+        window.addEventListener('DOMContentLoaded', () => {
+            new BlackjackGame();
+        });
+    </script>
+</body>
